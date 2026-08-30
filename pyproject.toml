@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "needlepool"
+version = "0.1.0"
+description = "A confidence-gated, multi-process service layer over Needle 2 for business-process workflows: tool calling, MCP, knowledge bases and speech-to-speech."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Needle-Tiny Model project" }]
+keywords = ["needle", "cactus", "tool-calling", "rag", "mcp", "voice", "edge-inference"]
+
+dependencies = [
+    "pydantic>=2.6",
+]
+
+[project.optional-dependencies]
+# The inference tier. Pinned exactly: .cact archives are tied to the engine version.
+engine = ["cactus-needle==2.0.8"]
+# Model Context Protocol client (stdio + streamable HTTP servers).
+mcp = ["mcp>=1.2"]
+# Local index. FTS5 ships with CPython's sqlite3; vectors are optional.
+index = ["hnswlib>=0.8", "onnxruntime>=1.17", "tokenizers>=0.15"]
+# Outlook .pst ingestion.
+pst = ["libpff-python>=20231205"]
+# Obsidian vault watching.
+obsidian = ["watchdog>=4.0"]
+# Heavy tier.
+ollama = ["httpx>=0.27"]
+# Speech in / speech out.
+voice = ["faster-whisper>=1.0", "piper-tts>=1.2", "sounddevice>=0.4"]
+# Calibration of the gate.
+calibrate = ["scikit-learn>=1.4", "numpy>=1.26"]
+
+dev = ["pytest>=8", "pytest-asyncio>=0.23", "ruff>=0.4"]
+all = [
+    "needlepool[engine,mcp,index,pst,obsidian,ollama,voice,calibrate]",
+]
+
+[project.scripts]
+needlepool = "needlepool.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["needlepool*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"

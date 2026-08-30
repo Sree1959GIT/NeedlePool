@@ -1,0 +1,37 @@
+# Optional declarative override for the shipped roles.
+# The rules that are not negotiable, and why:
+#   * route and verify stay on base weights -- fine-tuning removes the
+#     confidence head, and those two roles ARE the gate;
+#   * one weight set per role, because a loaded .cact cannot be unloaded;
+#   * <= 5 tools per role, because above five Needle silently switches to
+#     top-5 retrieval and an unselected tool becomes unreachable;
+#   * run `needlepool budget` after any change.
+
+[route]
+contracts  = ["route"]
+weights    = ""              # must stay empty
+replicas   = 1
+
+[plan]
+contracts  = ["mail_query"]
+weights    = "models/mailquery.cact"
+replicas   = 2
+system     = "lean"          # lean = date only; full = date, locale, device, user
+
+[extract_commitment]
+contracts  = ["commitment"]
+weights    = "models/records.cact"
+
+[extract_invoice]
+contracts  = ["invoice"]     # separate role: 251 tokens together, cap is 150
+weights    = "models/records.cact"
+
+[verify]
+contracts  = ["verdict"]
+weights    = ""              # must stay empty
+replicas   = 2
+query_max  = 100             # pins little, so it can afford a longer input
+
+[act]
+contracts  = ["note_write"]
+weights    = "models/actions.cact"
